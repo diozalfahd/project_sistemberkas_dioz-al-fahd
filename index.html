@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Compression Tools</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="container">
+
+    <header class="header">
+        <img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="Logo">
+        <div>
+            <h1>Data Compression Tools</h1>
+            <p>File Compression & Decompression Application</p>
+        </div>
+    </header>
+
+    <main class="workspace">
+
+        <!-- PANEL KIRI: FILE EXPLORER -->
+        <section class="file-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>File Explorer</h2>
+                    <p>Pilih file atau folder dari laptop</p>
+                </div>
+                <span class="file-badge" id="itemCount">0 file</span>
+            </div>
+
+            <div class="mode-tabs">
+                <button type="button" class="tab active" id="tabCompress">
+                    Kompresi
+                </button>
+                <button type="button" class="tab" id="tabDecompress">
+                    Dekompresi
+                </button>
+            </div>
+
+            <!-- FORM KOMPRESI -->
+            <form id="compressForm"
+                  action="/compress"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <div class="explorer-toolbar">
+                    <div class="path-bar">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                        <span id="currentPath">Pilih file atau folder</span>
+                    </div>
+                </div>
+
+                <div class="explorer-header">
+                    <span>Nama</span>
+                    <span>Ukuran</span>
+                </div>
+
+                <div class="file-list" id="compressList">
+                    <div class="empty-state">
+                        <div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+                        <h3>Belum Ada File</h3>
+                        <p>Pilih file atau folder dari laptop.</p>
+                    </div>
+                </div>
+
+                <div class="upload-actions">
+
+                    <label>Jenis Sumber</label>
+
+                    <div class="choose-actions">
+                        <button type="button" class="btn btn-add" id="chooseFile">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add File
+                        </button>
+
+                        <button type="button" class="btn btn-add" id="chooseFolder">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Add Folder
+                        </button>
+                    </div>
+
+                    <input type="file"
+                           id="fileInput"
+                           name="file"
+                           class="native-input">
+
+                    <input type="file"
+                           id="folderInput"
+                           name="files"
+                           webkitdirectory
+                           directory
+                           multiple
+                           class="native-input"
+                           disabled>
+
+                    <div id="folderNameBox" class="hidden">
+                        <label for="folderName">Nama Hasil Kompresi</label>
+                        <input type="text"
+                               id="folderName"
+                               name="folder_name"
+                               value="folder"
+                               placeholder="Contoh: tugas_kuliah">
+                    </div>
+
+                </div>
+
+                <div class="bottom-info">
+                    <span id="totalItems">0 file, 0 folder</span>
+                    <strong id="totalSize">0 B</strong>
+                </div>
+
+                <div class="process-actions">
+                    <button type="button" class="btn btn-clear" id="clearCompress">
+                        Clear
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg> Compress
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- FORM DEKOMPRESI -->
+            <form id="decompressForm"
+                  action="/decompress"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  class="hidden">
+
+                <div class="explorer-toolbar">
+                    <div class="path-bar">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+                        <span>File Hasil Kompresi</span>
+                    </div>
+                </div>
+
+                <div class="explorer-header">
+                    <span>Nama File</span>
+                    <span>Ukuran</span>
+                </div>
+
+                <div class="file-list" id="decompressList">
+                    <div class="empty-state">
+                        <div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
+                        <h3>Belum Ada File</h3>
+                        <p>Pilih file hasil kompresi.</p>
+                    </div>
+                </div>
+
+                <div class="upload-actions">
+                    <label for="jenisDekompresi">Jenis Dekompresi</label>
+
+                    <select id="jenisDekompresi" name="jenis">
+                        <option value="file">File Biasa</option>
+                        <option value="folder">Folder</option>
+                    </select>
+
+                    <input type="file"
+                           id="decompressInput"
+                           name="file"
+                           class="native-input"
+                           required>
+
+                    <button type="button"
+                            class="btn btn-add full-button"
+                            id="chooseDecompress">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Pilih File Kompresi
+                    </button>
+
+                    <small id="decompressHint">
+                        Pilih file hasil kompresi satu file.
+                    </small>
+                </div>
+
+                <div class="bottom-info">
+                    <span>File dipilih</span>
+                    <strong id="decompressSize">0 B</strong>
+                </div>
+
+                <div class="process-actions">
+                    <button type="button" class="btn btn-clear" id="clearDecompress">
+                        Clear
+                    </button>
+
+                    <button type="submit" class="btn btn-secondary">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Decompress
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- PANEL KANAN: SETTINGS DAN HASIL -->
+        <aside class="right-panel">
+
+            <div class="settings-panel">
+
+                <div class="settings-heading">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+                    <h2>Settings</h2>
+                </div>
+
+                <div id="compressSettings">
+
+                    <label for="algoritma">Algoritma Kompresi</label>
+
+                    <select id="algoritma"
+                            name="algoritma"
+                            form="compressForm">
+
+                        <option value="RLE">RLE</option>
+                        <option value="Huffman">Huffman</option>
+                        <option value="LZ77">LZ77</option>
+
+                    </select>
+
+                    <div class="algorithm-info">
+                        <h3 id="algorithmTitle">RLE</h3>
+                        <p id="algorithmDescription">
+                            Run Length Encoding mengompresi data
+                            berdasarkan pengulangan karakter.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div id="decompressSettings" class="hidden">
+
+                    <label>Mode Dekompresi</label>
+
+                    <div class="algorithm-info">
+                        <h3>Dekompresi File</h3>
+                        <p>
+                            Pilih file hasil kompresi sesuai algoritma
+                            yang digunakan sebelumnya.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- HASIL PROSES -->
+            <div class="result-area">
+
+                <div class="result-heading">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                    <h2>Hasil Proses</h2>
+                </div>
+
+                {% if error %}
+                <div class="result-card error-card">
+                    <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Proses Gagal</h3>
+                    <p>{{ error }}</p>
+                </div>
+                {% endif %}
+
+                {% if nama_hasil %}
+                <div class="result-card success-card">
+
+                    <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Proses Berhasil!</h3>
+
+                    <p class="result-filename">
+                        {{ nama_hasil }}
+                    </p>
+
+                    <div class="result-grid">
+
+                        {% if mode == "kompresi" or mode == "kompresi_folder" %}
+
+                        <div class="result-item">
+                            <span>Ukuran Awal</span>
+                            <strong>{{ ukuran_awal }} byte</strong>
+                        </div>
+
+                        <div class="result-item">
+                            <span>Ukuran Hasil</span>
+                            <strong>{{ ukuran_akhir }} byte</strong>
+                        </div>
+
+                        <div class="result-item">
+                            <span>Rasio Kompresi</span>
+                            <strong>{{ rasio }}%</strong>
+                        </div>
+
+                        <div class="result-item">
+                            <span>Algoritma</span>
+                            <strong>{{ algoritma }}</strong>
+                        </div>
+
+                        {% if mode == "kompresi_folder" %}
+                        <div class="result-item">
+                            <span>Jumlah File</span>
+                            <strong>{{ jumlah_file }} file</strong>
+                        </div>
+                        {% endif %}
+
+                        {% endif %}
+
+                        <div class="result-item">
+                            <span>Waktu Proses</span>
+                            <strong>{{ waktu }} detik</strong>
+                        </div>
+
+                    </div>
+
+                    <a class="btn btn-download"
+                       href="{{ url_for('download', nama_file=nama_hasil) }}">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg> Download Hasil
+                    </a>
+
+                </div>
+                {% else %}
+
+                {% if not error %}
+                <div class="result-empty">
+                    <div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
+                    <h3>Belum Ada Hasil</h3>
+                    <p>Hasil kompresi atau dekompresi akan muncul di sini.</p>
+                </div>
+                {% endif %}
+
+                {% endif %}
+
+            </div>
+
+            <div class="settings-footer">
+                <span>Data Compression Tools</span>
+                <small>Python Flask • RLE • Huffman • LZ77</small>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <footer>
+        <p>Data Compression Tools | Python Flask</p>
+    </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
